@@ -9,7 +9,7 @@
   "focus_overshoot": false,
   "top_shelf": "off",
   "fade_rows": false,
-  "wallpaper": false,
+  "wallpaper": true,
   "sky_intensity": 0,
   "background_color": "#05070C",
   "ambient_glow": false,

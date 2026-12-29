@@ -9,6 +9,7 @@ from `debloat.txt`, which was used on this model.
 | File | What it does |
 |---|---|
 | `config.json` | The light theme. |
+| `wallpaper.jpg` | One still picture, from the [aurora theme](../../themes/aurora/config.json). |
 | `debloat-keep-voice-cast.txt` | The first cleanup list. It keeps voice search, casting, streaming apps and firmware updates. |
 | `debloat.txt` | The full list. It also turns off the things above. |
 
@@ -23,17 +24,97 @@ these parts:
 | `animations` false | A key press draws one frame, not a run of frames. This is the largest gain. On another Xiaomi TV one press went from about 20 frames of 40 ms to one frame of about 14 ms ([measurement](../../docs/TROUBLESHOOTING.md#home-is-smooth-after-a-reboot-and-stutters-a-few-hours-later-with-nothing-else-changed)). |
 | `top_shelf` off | Up to four large layers over Home, a second copy of the wallpaper, and a search for photos every 20 seconds. |
 | `fade_rows` false | An extra off-screen copy of the app grid (about 6 MB of graphics memory at 1080p). |
-| `wallpaper` false, `ambient_glow` false | A full-screen picture in memory (about 4 MB at 1080p) and a full-screen glow. |
+| `ambient_glow` false, `app_glow` false | The full-screen glow behind the apps. |
 | `glass_frost` 0, `glass_tint` 0 | The frost, lens and tint that each glass part draws. |
 | `grain` 0, `glass_edge` false, `dock_band` false | Small pictures that the launcher makes and keeps in memory. |
 | `module_cards` false | The search for add-on cards. |
 
+The theme keeps one still wallpaper, because it is light. The launcher makes it the size of the screen, keeps one copy
+in graphics memory (about 4 MB at 1080p, 2 MB at 720p) and lets go of it when Android needs memory for an app. The
+picture takes the place of the background colour, so Home does not draw an extra full-screen layer. It does not change
+with time or weather. To turn it off, open the launcher settings, then Look > Wallpaper > None.
+
+The theme has no widgets. Weather and brightness need add-on apps, and this guide does not install them.
+
 `top_shelf` is a new key in this fork. Other TVs keep the Top Shelf, because its default is `layered`.
 
-## Install
+## Before you install
 
-Use a computer on the same Wi-Fi as the TV. On the TV, sign in to Google first. Then open Settings > Device
-Preferences > About, press OK on Build seven times, and turn on USB debugging in Developer options.
+1. On the TV, sign in to Google first.
+2. Open Settings > Device Preferences > About and press OK on Build seven times.
+3. Turn on USB debugging in Developer options.
+4. Find the address of the TV in Settings > Network & Internet.
+
+Then use one of the two ways below. The device must be on the same Wi-Fi as the TV.
+
+## Install from an Android tablet or phone
+
+GitHub builds the app and [Termux](https://termux.dev) installs it. Nobody has tested this way yet. An SSH app such as
+Termius cannot do it, because the commands need `adb`.
+
+### 1. Install the tools in Termux
+
+```bash
+pkg update
+pkg install git python python-cryptography android-tools openssl-tool unzip
+termux-setup-storage
+git clone --depth 1 -b mitv-axso0-light https://github.com/SaiduthE/cleanyourtv
+cd cleanyourtv
+python -m venv --system-site-packages tools/venv
+tools/venv/bin/pip install adb-shell==0.4.4 rsa==4.9.1
+```
+
+Do not use `tools/requirements.txt` here. It asks pip for its own `cryptography`, and that can start a long build in
+Termux. The `python-cryptography` package gives you a ready one.
+
+### 2. Make the signing key, one time
+
+Android accepts an update only when it has the same key as the installed app. Make one key and keep it:
+
+```bash
+(umask 077; mkdir -p ~/mitv-key; cd ~/mitv-key
+openssl req -x509 -newkey rsa:2048 -nodes -days 10000 -subj "/CN=Mi TV launcher" -keyout key.pem -out cert.pem
+openssl pkcs12 -export -name androiddebugkey -inkey key.pem -in cert.pem -passout pass:android -out debug.keystore
+openssl base64 -A -in debug.keystore -out secret.txt)
+cat ~/mitv-key/secret.txt
+```
+
+Copy the long line. On GitHub, open the fork, then Settings > Secrets and variables > Actions > New repository secret.
+The name is `MITV_DEBUG_KEYSTORE`. The value is the long line. Do not put the key in the repository or in a message.
+Keep a copy of the `mitv-key` folder in a private place.
+
+### 3. Get the APK
+
+1. Open the Actions tab of the fork. If GitHub asks, turn the workflows on.
+2. A push to `mitv-axso0-light` starts the **Mi TV APK** build. If you added the key after a build, open that build and
+   use Re-run all jobs.
+3. Open the finished build and download `mitv-launcher` at the bottom. You must be signed in to GitHub.
+
+### 4. Install on the TV
+
+Replace `<tv ip>` with the address of the TV. If the browser unpacked the download, copy `app-release.apk` to the same
+folder instead of the `unzip` command.
+
+```bash
+cd ~/cleanyourtv
+APK_DIR=launcher/app/build/outputs/apk/release
+mkdir -p "$APK_DIR"
+unzip -o ~/storage/downloads/mitv-launcher.zip -d "$APK_DIR"
+export TV_HOST=<tv ip> TV_ADB_BINARY=adb
+adb connect "$TV_HOST:5555"
+tools/venv/bin/python -I tools/tv.py --probe
+SKIP_BUILD=1 launcher/build-and-install.sh
+tools/theme.sh examples/xiaomi-mitv-axso0
+tools/disable.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt
+tools/venv/bin/python -I tools/tv.py 'settings put global set_auto_play 0'
+tools/venv/bin/python -I tools/tv.py --reboot
+```
+
+The TV asks one time to allow debugging, because `TV_ADB_BINARY` makes the scripts use the key of `adb`. If `--probe`
+says that the TV is not authorized, press OK on the TV and run `adb connect` again. After the restart, run
+`adb connect` again before the next command. When you finish, run `adb kill-server` and turn USB debugging off.
+
+## Install from a computer
 
 Run the commands from the root of this repository. Replace `<tv ip>` with the address of the TV.
 
@@ -68,7 +149,35 @@ tools/venv/bin/python -I tools/tv.py --reboot
 - `set_auto_play 0` makes the TV start on Home and not on the empty antenna input.
 - Do not use the `HomeKeyService` or `InputKeyService` option at first. On the similar MiTV-AXSO1 the helper stopped
   held volume ([note](../../docs/devices/xiaomi-mitv-axso1-mi-button.md)).
-- Do not install the add-ons at first. Each one is one more app in memory.
+- Do not install the add-ons. Each one is one more app in memory.
+
+## Free the storage of PatchWall (optional)
+
+The cleanup list turns PatchWall off. This stops it and frees memory, but its files stay. On the MiTV-AXSO0 that we
+have data for, PatchWall is a system app with an updated copy in user storage. You can remove the updated copy and its
+data. The built-in copy is on the system partition. To remove that copy for your user frees no storage, so leave it.
+
+Do this after the new Home works:
+
+1. On the TV, open Settings > Apps > See all apps > PatchWall. Look at the size first.
+2. Select **Uninstall updates**. If the page says **Uninstall** and not **Uninstall updates**, stop here.
+3. Select **Clear data**, then **Clear cache**.
+4. Run the cleanup command again, because a removed update can turn PatchWall on again:
+   `tools/disable.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt`
+5. Turn off the Xiaomi updater, or it can download PatchWall again. It did this on a
+   [MiTV-MOOR2](../xiaomi-mitv-moor2/debloat.txt). The TV then does not look for firmware updates:
+   `tools/venv/bin/python -I tools/tv.py 'pm disable-user --user 0 com.xiaomi.mitv.updateservice'`
+6. Clear the caches of all apps. This worked on the similar MiTV-AXSO2:
+   `tools/venv/bin/python -I tools/tv.py 'pm trim-caches 4G'`
+
+Do not use `pm uninstall-system-updates` for this. On some Android versions it removes the updates of all system apps.
+
+| Step | Undo |
+|---|---|
+| Uninstall updates | Turn PatchWall and the updater on. The TV can then download the update again. |
+| Clear data | **No undo.** PatchWall loses its settings and its sign-in. |
+| Turn off the updater | `tools/venv/bin/python -I tools/tv.py 'pm enable --user 0 com.xiaomi.mitv.updateservice'` |
+| Clear the caches | Not needed. Apps make their caches again. |
 
 ## Check on the TV
 
@@ -85,8 +194,11 @@ When all is well, turn USB debugging off on the TV. Then check that the port is 
 
 ## Change the look
 
-Hold OK on the gear, then open the launcher settings. Turn on one thing at a time under Look or Top Shelf. Turn it
-off again if Home gets slow. Do not start with a Style, because a Style brings back the wallpaper and the glass.
+The menu of the fork is on. Press OK on the gear for Launcher settings, TV system settings, Edit dock and Reorder apps.
+Hold OK on an app to move it. Moves have no animation in this theme.
+
+In Launcher settings, turn on one thing at a time under Look or Top Shelf. Turn it off again if Home gets slow. Do not
+start with a Style, because a Style brings back the glass and other effects.
 
 ## Undo
 

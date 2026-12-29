@@ -2,7 +2,7 @@
 
 This page sets up the Shield fork ([FORK.md](../../FORK.md)) on a MiTV-AXSO0. Speed comes first, looks second.
 The app and the first version of the theme run on one MiTV-AXSO0 (firmware 6036, 720p, 1 GB). **The dock band, the
-wallpapers and `debloat-keep-voice-cast.txt` are not tested on a TV yet.** The packages in the list come from
+wallpapers and the present cleanup list are not tested on a TV yet.** The packages in the list come from
 `debloat.txt`, which was used on this model.
 
 ## Files
@@ -11,7 +11,7 @@ wallpapers and `debloat-keep-voice-cast.txt` are not tested on a TV yet.** The p
 |---|---|
 | `config.json` | The light theme. |
 | `wallpapers/` | 11 pictures from the [scenes theme](../../themes/scenes/config.json), made smaller for a 720p screen (about 0.5 MB in all). |
-| `debloat-keep-voice-cast.txt` | The first cleanup list. It keeps voice search, casting, streaming apps and firmware updates. |
+| `debloat-keep-voice-cast.txt` | The first cleanup list. It keeps voice search, casting and streaming apps. It turns off the Xiaomi updater, so the TV may not look for firmware updates. |
 | `debloat.txt` | The full list. It also turns off the things above. |
 
 ## Why this TV is slow
@@ -134,6 +134,8 @@ SKIP_BUILD=1 launcher/build-and-install.sh
 tools/theme.sh examples/xiaomi-mitv-axso0
 tools/disable.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt
 tools/venv/bin/python -I tools/tv.py 'settings put global set_auto_play 0'
+tools/venv/bin/python -I tools/tv.py 'sync'
+sleep 30
 tools/venv/bin/python -I tools/tv.py --reboot
 ```
 
@@ -155,6 +157,8 @@ launcher\build-and-install.ps1
 tools\theme.ps1 examples\xiaomi-mitv-axso0
 tools\disable.ps1 examples\xiaomi-mitv-axso0\debloat-keep-voice-cast.txt
 tools\venv\Scripts\python.exe -I tools\tv.py 'settings put global set_auto_play 0'
+tools\venv\Scripts\python.exe -I tools\tv.py 'sync'
+Start-Sleep -Seconds 30
 tools\venv\Scripts\python.exe -I tools\tv.py --reboot
 ```
 
@@ -168,6 +172,8 @@ launcher/build-and-install.sh
 tools/theme.sh examples/xiaomi-mitv-axso0
 tools/disable.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt
 tools/venv/bin/python -I tools/tv.py 'settings put global set_auto_play 0'
+tools/venv/bin/python -I tools/tv.py 'sync'
+sleep 30
 tools/venv/bin/python -I tools/tv.py --reboot
 ```
 
@@ -191,9 +197,7 @@ Do this after the new Home works:
 3. Select **Clear data**, then **Clear cache**.
 4. Run the cleanup command again, because a removed update can turn PatchWall on again:
    `tools/disable.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt`
-5. Turn off the Xiaomi updater, or it can download PatchWall again. It did this on a
-   [MiTV-MOOR2](../xiaomi-mitv-moor2/debloat.txt). The TV then does not look for firmware updates:
-   `tools/venv/bin/python -I tools/tv.py 'pm disable-user --user 0 com.xiaomi.mitv.updateservice'`
+5. Keep the Xiaomi updater off, or it can download PatchWall again. The cleanup list turns it off.
 6. Clear the caches of all apps. This worked on the similar MiTV-AXSO2:
    `tools/venv/bin/python -I tools/tv.py 'pm trim-caches 4G'`
 
@@ -203,10 +207,21 @@ Do not use `pm uninstall-system-updates` for this. On some Android versions it r
 |---|---|
 | Uninstall updates | Turn PatchWall and the updater on. The TV can then download the update again. |
 | Clear data | **No undo.** PatchWall loses its settings and its sign-in. |
-| Turn off the updater | `tools/venv/bin/python -I tools/tv.py 'pm enable --user 0 com.xiaomi.mitv.updateservice'` |
+| Keep the updater off | `tools/venv/bin/python -I tools/tv.py 'pm enable --user 0 com.xiaomi.mitv.updateservice'` |
 | Clear the caches | Not needed. Apps make their caches again. |
 
 ## Check on the TV
+
+Wait five minutes after the restart. Then compare the TV with the list:
+
+```bash
+tools/venv/bin/python -I tools/check.py examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt
+```
+
+It names each app that is on again. On one MiTV-AXSO0, PatchWall was on again after an immediate restart. The cause is
+not confirmed. It can be the restart, which came before Android saved the change, or the Xiaomi updater. So the steps
+above wait 30 seconds before the restart, and the list turns the updater off. If an app is on again, add `--fix` to the
+command, wait 30 seconds and restart the TV.
 
 1. Home opens after the restart.
 2. The focus moves at once when you hold an arrow button.

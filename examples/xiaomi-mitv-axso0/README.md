@@ -1,9 +1,9 @@
 # Xiaomi MiTV-AXSO0: a fast setup for a 1 GB TV
 
 This page sets up the Shield fork ([FORK.md](../../FORK.md)) on a MiTV-AXSO0. Speed comes first, looks second.
-The app and the first version of the theme run on one MiTV-AXSO0 (firmware 6036, 720p, 1 GB). **The dock band, the
-wallpapers and the present cleanup list are not tested on a TV yet.** The packages in the list come from
-`debloat.txt`, which was used on this model.
+The app and the first version of the theme run on one MiTV-AXSO0 (firmware 6036, 720p, 1 GB). The dock
+band shows there, and PatchWall stayed off after a restart. **The short menu is not tested on a TV yet.** The packages
+in the list come from `debloat.txt`, which was used on this model.
 
 ## Files
 
@@ -113,9 +113,10 @@ Keep a copy of the `mitv-key` folder in a private place.
 ### 3. Get the APK
 
 1. Open the Actions tab of the fork. If GitHub asks, turn the workflows on.
-2. A push to `mitv-axso0-light` starts the **Mi TV APK** build. If you added the key after a build, open that build and
-   use Re-run all jobs.
-3. Open the finished build and download `mitv-launcher` at the bottom. You must be signed in to GitHub.
+2. A push to `mitv-axso0-light` starts the **Mi TV APK** build. The build stops if the key is missing. Then add the key,
+   open that build and use Re-run all jobs.
+3. Open the step **The APK has the right key**. The two certificate lines must be the same.
+4. Open the finished build and download `mitv-launcher` at the bottom. You must be signed in to GitHub.
 
 ### 4. Install on the TV
 
@@ -142,6 +143,30 @@ tools/venv/bin/python -I tools/tv.py --reboot
 The TV asks one time to allow debugging, because `TV_ADB_BINARY` makes the scripts use the key of `adb`. If `--probe`
 says that the TV is not authorized, press OK on the TV and run `adb connect` again. After the restart, run
 `adb connect` again before the next command. When you finish, run `adb kill-server` and turn USB debugging off.
+
+### Replace an app that has another key
+
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE` means that the app on the TV has another key. The first builds of
+this branch had a one-time key each, and nobody has those keys. You must remove such an app one time. Builds that have
+the step **The APK has the right key** install over each other.
+
+You lose the choices that you made on the TV: the order of the apps, the dock, the menu settings and the remote buttons.
+The theme goes too, so the last command sends it again. The cleanup list stays: PatchWall and the other apps stay off.
+
+First put the new APK in its folder, as in step 4. This block turns the TV's own launcher on first. It removes the old
+app only when that worked, so the TV always has a Home:
+
+```bash
+tools/venv/bin/python -I tools/tv.py 'pm enable --user 0 com.google.android.tvlauncher'
+tools/venv/bin/python -I tools/tv.py 'pm list packages -e com.google.android.tvlauncher' \
+  | grep -q 'package:com.google.android.tvlauncher' && \
+tools/venv/bin/python -I tools/tv.py 'pm uninstall com.gathin.tvhome' && \
+SKIP_BUILD=1 launcher/build-and-install.sh && \
+tools/theme.sh examples/xiaomi-mitv-axso0
+```
+
+`build-and-install.sh` turns the TV's own launcher off again, but only after the new app has started. If the install
+stops with an error, the TV's own launcher stays as Home.
 
 ## Install from a computer
 
@@ -219,9 +244,9 @@ tools/venv/bin/python -I tools/check.py examples/xiaomi-mitv-axso0/debloat-keep-
 ```
 
 It names each app that is on again. On one MiTV-AXSO0, PatchWall was on again after an immediate restart. The cause is
-not confirmed. It can be the restart, which came before Android saved the change, or the Xiaomi updater. So the steps
-above wait 30 seconds before the restart, and the list turns the updater off. If an app is on again, add `--fix` to the
-command, wait 30 seconds and restart the TV.
+not confirmed. It can be the restart, which came before Android saved the change, or the Xiaomi updater. The steps above
+now wait 30 seconds before the restart, and the list turns the updater off. With both, PatchWall stayed off. If an app
+is on again, add `--fix` to the command, wait 30 seconds and restart the TV.
 
 1. Home opens after the restart.
 2. The focus moves at once when you hold an arrow button.

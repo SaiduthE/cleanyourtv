@@ -26,6 +26,7 @@ com.google.android.tv.bugreportsender
 # The Xiaomi updater, before PatchWall. On other Xiaomi sets it installs PatchWall again, and that turns PatchWall on
 # (examples/xiaomi-mitv-moor2/debloat.txt). On one MiTV-AXSO0 (PI.6036) PatchWall was on again after this list and an
 # immediate restart. The cause is not confirmed: it can also be a restart before Android saved the change.
+# With the updater off and a 30 second wait before the restart, PatchWall stayed off on that TV.
 # While the updater is off, the TV may not look for firmware updates. Turn it on again to check for one.
 com.xiaomi.mitv.updateservice
 

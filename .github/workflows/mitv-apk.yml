@@ -1,9 +1,11 @@
 # Builds the launcher APK for the Mi TV branch, so it can be installed from a phone or tablet with no Android SDK.
 # Steps: examples/xiaomi-mitv-axso0/README.md, "Install from an Android tablet or phone".
 #
-# Signing: release builds use ~/.android/debug.keystore. A runner has none, so Gradle would make a new key on every
-# run, and Android refuses an update signed with another key. The repository secret MITV_DEBUG_KEYSTORE (base64 of one
-# keystore) gives every build the same key. Without the secret the build still runs, with a key for that build only.
+# Signing: release builds use debug.keystore from the Android user folder. A runner has none, so Gradle would make a new
+# key on every run, and Android refuses an update signed with another key. The repository secret MITV_DEBUG_KEYSTORE
+# (base64 of one keystore) gives every build the same key. ANDROID_USER_HOME names the folder, because the Android
+# Gradle plugin can look in another place than ~/.android on a runner. The build stops without the secret, and it stops
+# when the APK does not have the certificate of that keystore.
 name: Mi TV APK
 
 on:
@@ -31,26 +33,41 @@ jobs:
         with:
           packages: platforms;android-34 build-tools;34.0.0
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
-      - name: Unit tests and lint
-        working-directory: launcher
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon testReleaseUnitTest lintRelease
       - name: Signing key
         env:
           MITV_DEBUG_KEYSTORE: ${{ secrets.MITV_DEBUG_KEYSTORE }}
         run: |
           umask 077
-          mkdir -p ~/.android
           if [ -z "$MITV_DEBUG_KEYSTORE" ]; then
-            echo "::warning::No MITV_DEBUG_KEYSTORE secret: this APK has a one-time key, and the next build cannot update it."
-            exit 0
+            echo "::error::No MITV_DEBUG_KEYSTORE secret. Make the key first: examples/xiaomi-mitv-axso0/README.md."
+            exit 1
           fi
-          printf '%s' "$MITV_DEBUG_KEYSTORE" | tr -d '[:space:]' | base64 -d > ~/.android/debug.keystore
-          keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+          export ANDROID_USER_HOME="$RUNNER_TEMP/android-user"
+          mkdir -p "$ANDROID_USER_HOME"
+          echo "ANDROID_USER_HOME=$ANDROID_USER_HOME" >> "$GITHUB_ENV"
+          printf '%s' "$MITV_DEBUG_KEYSTORE" | tr -d '[:space:]' | base64 -d > "$ANDROID_USER_HOME/debug.keystore"
+          keytool -exportcert -keystore "$ANDROID_USER_HOME/debug.keystore" -storepass android \
+            -alias androiddebugkey -file "$RUNNER_TEMP/expected-cert.der"
+      - name: Unit tests and lint
+        working-directory: launcher
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testReleaseUnitTest lintRelease
       - name: Release build
         working-directory: launcher
         run: ./gradlew --no-daemon assembleRelease
+      - name: The APK has the right key
+        run: |
+          want=$(sha256sum "$RUNNER_TEMP/expected-cert.der" | cut -d' ' -f1)
+          got=$("$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs \
+            launcher/app/build/outputs/apk/release/app-release.apk \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          echo "keystore certificate SHA-256: $want"
+          echo "APK certificate SHA-256:      $got"
+          if [ -z "$want" ] || [ "$want" != "$got" ]; then
+            echo "::error::The APK is not signed with the key from MITV_DEBUG_KEYSTORE."
+            exit 1
+          fi
       - name: APK size and checksum
         working-directory: launcher/app/build/outputs/apk/release
         run: |

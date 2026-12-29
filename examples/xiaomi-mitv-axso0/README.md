@@ -1,15 +1,16 @@
 # Xiaomi MiTV-AXSO0: a fast setup for a 1 GB TV
 
 This page sets up the Shield fork ([FORK.md](../../FORK.md)) on a MiTV-AXSO0. Speed comes first, looks second.
-**Nobody has tested `config.json` and `debloat-keep-voice-cast.txt` on this TV yet.** The packages in the list come
-from `debloat.txt`, which was used on this model.
+The app and the first version of the theme run on one MiTV-AXSO0 (firmware 6036, 720p, 1 GB). **The dock band, the
+wallpapers and `debloat-keep-voice-cast.txt` are not tested on a TV yet.** The packages in the list come from
+`debloat.txt`, which was used on this model.
 
 ## Files
 
 | File | What it does |
 |---|---|
 | `config.json` | The light theme. |
-| `wallpaper.jpg` | One still picture, from the [aurora theme](../../themes/aurora/config.json). |
+| `wallpapers/` | 11 pictures from the [scenes theme](../../themes/scenes/config.json), made smaller for a 720p screen (about 0.5 MB in all). |
 | `debloat-keep-voice-cast.txt` | The first cleanup list. It keeps voice search, casting, streaming apps and firmware updates. |
 | `debloat.txt` | The full list. It also turns off the things above. |
 
@@ -26,13 +27,22 @@ these parts:
 | `fade_rows` false | An extra off-screen copy of the app grid (about 6 MB of graphics memory at 1080p). |
 | `ambient_glow` false, `app_glow` false | The full-screen glow behind the apps. |
 | `glass_frost` 0, `glass_tint` 0 | The frost, lens and tint that each glass part draws. |
-| `grain` 0, `glass_edge` false, `dock_band` false | Small pictures that the launcher makes and keeps in memory. |
+| `grain` 0, `glass_edge` false | Extra detail that the launcher draws into each glass part. |
 | `module_cards` false | The search for add-on cards. |
 
-The theme keeps one still wallpaper, because it is light. The launcher makes it the size of the screen, keeps one copy
-in graphics memory (about 4 MB at 1080p, 2 MB at 720p) and lets go of it when Android needs memory for an app. The
-picture takes the place of the background colour, so Home does not draw an extra full-screen layer. It does not change
-with time or weather. To turn it off, open the launcher settings, then Look > Wallpaper > None.
+The dock has a plain dark band. The launcher draws it once and keeps it as one picture (less than 1 MB at 720p). Change
+how solid it is in Launcher settings > Look > Glass > Opacity.
+
+The wallpaper changes every hour, only while Home is on the screen. This is light:
+
+- One picture stays in memory: about 2 MB at 720p, 4 MB at 1080p. Android can take it back when an app needs memory.
+- A change loads one new picture in the background. For about half a second the old and the new picture are both in
+  memory. There is no fade, so no extra frames.
+- The pictures have the size of a 720p screen, so the TV does not make them smaller.
+- The picture takes the place of the background colour, so Home does not draw an extra full-screen layer.
+
+`wallpaper_rotation_minutes` in `config.json` sets the time. To keep one picture, or none, open Launcher settings >
+Look > Wallpaper. **Theme default** starts the changes again.
 
 The theme has no widgets. Weather and brightness need add-on apps, and this guide does not install them.
 
@@ -49,7 +59,7 @@ Then use one of the two ways below. The device must be on the same Wi-Fi as the 
 
 ## Install from an Android tablet or phone
 
-GitHub builds the app and [Termux](https://termux.dev) installs it. Nobody has tested this way yet. An SSH app such as
+GitHub builds the app and [Termux](https://termux.dev) installs it. An SSH app such as
 Termius cannot do it, because the commands need `adb`.
 
 ### 1. Install the tools in Termux

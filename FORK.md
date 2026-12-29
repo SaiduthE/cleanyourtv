@@ -129,9 +129,9 @@ build of this fork plus your theme gives the same Home.
 ## A light setup for a 1 GB TV
 
 [examples/xiaomi-mitv-axso0](examples/xiaomi-mitv-axso0/README.md) sets this fork up on a Xiaomi MiTV-AXSO0 (Android 9,
-1 GB): a theme with one still wallpaper and with the Top Shelf, glass effects and motion off, a cleanup list, and the
-install and undo steps, also from an Android tablet with Termux. `.github/workflows/mitv-apk.yml` builds its APK. Not
-tested on that TV yet.
+1 GB): a theme with small wallpapers that change and with the Top Shelf, glass effects and motion off, a cleanup list,
+and the install and undo steps, also from an Android tablet with Termux. `.github/workflows/mitv-apk.yml` builds its
+APK. The first version runs on one TV of that model.
 
 ## Tested on
 

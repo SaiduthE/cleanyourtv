@@ -54,15 +54,32 @@ Termius cannot do it, because the commands need `adb`.
 
 ### 1. Install the tools in Termux
 
+Update Termux fully first. With old packages, `adb` can stop with `CANNOT LINK EXECUTABLE`. Paste one block at a time,
+and wait until it ends. If the update asks about a settings file, press Enter to keep yours.
+
 ```bash
-pkg update
-pkg install git python python-cryptography android-tools openssl-tool unzip
-termux-setup-storage
-git clone --depth 1 -b mitv-axso0-light https://github.com/SaiduthE/cleanyourtv
-cd cleanyourtv
-python -m venv --system-site-packages tools/venv
-tools/venv/bin/pip install adb-shell==0.4.4 rsa==4.9.1
+pkg update -y && pkg upgrade -y
 ```
+
+```bash
+pkg install -y python python-pip && \
+pkg install -y python-cryptography git android-tools openssl-tool unzip && \
+adb version
+```
+
+```bash
+cd ~ && git clone --depth 1 -b mitv-axso0-light https://github.com/SaiduthE/cleanyourtv && \
+cd cleanyourtv && \
+python -m venv --without-pip --system-site-packages tools/venv && \
+tools/venv/bin/python -m pip install adb-shell==0.4.4 rsa==4.9.1
+```
+
+```bash
+termux-setup-storage
+```
+
+If the setup of `python-cryptography` says `pip3: not found`, install `python-pip`. Then run
+`apt install --reinstall -y python-cryptography`.
 
 Do not use `tools/requirements.txt` here. It asks pip for its own `cryptography`, and that can start a long build in
 Termux. The `python-cryptography` package gives you a ready one.

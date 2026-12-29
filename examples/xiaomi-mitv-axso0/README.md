@@ -31,7 +31,7 @@ these parts:
 | `module_cards` false | The search for add-on cards. |
 
 The dock has a plain dark band. The launcher draws it once and keeps it as one picture (less than 1 MB at 720p). Change
-how solid it is in Launcher settings > Look > Glass > Opacity.
+how solid it is in Launcher settings > Look > Dock opacity.
 
 The wallpaper changes every hour, only while Home is on the screen. This is light:
 
@@ -224,8 +224,9 @@ When all is well, turn USB debugging off on the TV. Then check that the port is 
 The menu of the fork is on. Press OK on the gear for Launcher settings, TV system settings, Edit dock and Reorder apps.
 Hold OK on an app to move it. Moves have no animation in this theme.
 
-In Launcher settings, turn on one thing at a time under Look or Top Shelf. Turn it off again if Home gets slow. Do not
-start with a Style, because a Style brings back the glass and other effects.
+Launcher settings shows a short list on this TV: columns, rows, wallpaper, clock, icons, dock opacity, remote buttons
+and the system rows. `short_menu` in `config.json` hides the styles, widgets, animations, glass effects and Top Shelf.
+Other TVs keep the full menu. To try one of the hidden parts, set its key in `config.json` and send the theme again.
 
 ## Undo
 

@@ -45,6 +45,21 @@ public class SettingsModelTest {
         for (Group g : SettingsModel.groups()) assertFalse(SettingsModel.rows(g, false, false).isEmpty());
     }
 
+    @Test public void theShortMenuLeavesOutWhatCostsFramesOrNeedsAnAddOn() {
+        assertEquals(Arrays.asList(Row.WALLPAPER, Row.CLOCK, Row.ICONS, Row.DOCK_OPACITY),
+                SettingsModel.rows(Group.LOOK, true, true, true));
+        assertTrue(SettingsModel.rows(Group.TOP_SHELF, true, true, true).isEmpty());
+        for (Group g : new Group[] {Group.HOME_LAYOUT, Group.BUTTONS, Group.SYSTEM}) {
+            assertEquals(SettingsModel.rows(g, true, true), SettingsModel.rows(g, true, true, true));
+        }
+    }
+
+    @Test public void theFullMenuIsTheDefaultList() {
+        for (Group g : SettingsModel.groups()) {
+            assertEquals(SettingsModel.rows(g, true, true), SettingsModel.rows(g, true, true, false));
+        }
+    }
+
     @Test public void rowKinds() {
         assertEquals(SettingsModel.Kind.OPTIONS, SettingsModel.kind(Row.COLUMNS));
         assertEquals(SettingsModel.Kind.NAVIGATE, SettingsModel.kind(Row.REMOTE_BUTTONS));

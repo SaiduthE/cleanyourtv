@@ -59,6 +59,8 @@ SCREENSHOT_WANTED = {
     "glass_edge", "glass_frost", "glass_refraction", "glass_tint", "grain",
     # top_shelf off removes the shelf: a screenshot needs a TV.
     "top_shelf",
+    # short_menu hides rows of Launcher settings: a screenshot needs a TV.
+    "short_menu",
 }
 
 

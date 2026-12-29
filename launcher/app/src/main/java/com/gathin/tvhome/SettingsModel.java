@@ -137,6 +137,41 @@ final class SettingsModel {
     }
 
     /**
+     * The rows a theme with short_menu leaves in Launcher settings: the layout, the wallpaper, the clock, the icons, the
+     * dock's opacity, the remote and the system rows. The rest cost frames or memory, or need an add-on.
+     */
+    static boolean inShortMenu(Row row) {
+        switch (row) {
+            case STYLE:
+            case WIDGETS:
+            case ANIMATIONS:
+            case ADVANCED:
+            case GLASS_FROST:
+            case GLASS_TINT:
+            case GLASS_EDGE:
+            case GLASS_REFRACTION:
+            case GRAIN:
+            case TOP_SHELF:
+            case APP_ARTWORK:
+            case PHOTOS:
+            case PHOTO_THEMES:
+            case REFRESH_PHOTOS:
+            case CHANGE_EVERY:
+            case PHOTO_CREDIT:
+                return false;
+            default:
+                return true;
+        }
+    }
+
+    /** The same rows, only those of the short menu when {@code shortMenu} is on; a group can end up empty. */
+    static List<Row> rows(Group group, boolean openOnStartChoice, boolean dockRow, boolean shortMenu) {
+        List<Row> rows = rows(group, openOnStartChoice, dockRow);
+        if (shortMenu) rows.removeIf(row -> !inShortMenu(row));
+        return rows;
+    }
+
+    /**
      * Whether a "Glass" sub-header is drawn above this row: the first of Look's glass rows (Opacity, Frost, Tint, Edge light,
      * Refraction, Grain), which run to the end of the group.
      */

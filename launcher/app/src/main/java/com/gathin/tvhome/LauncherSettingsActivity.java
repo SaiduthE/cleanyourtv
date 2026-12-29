@@ -234,12 +234,12 @@ public final class LauncherSettingsActivity extends Activity {
         rows.setOrientation(LinearLayout.VERTICAL);
         rows.setPadding(0, 0, 0, PanelRows.dp(this, 40));
         for (Group group : SettingsModel.groups()) {
-            List<Row> inGroup = SettingsModel.rows(group, config.openOnStartChoice, config.dockRow);
+            List<Row> inGroup = SettingsModel.rows(group, config.openOnStartChoice, config.dockRow, config.shortMenu);
             if (inGroup.isEmpty()) continue;
             TextView header = PanelRows.header(this, groupLabel(group));
             rows.addView(header);
             for (Row row : inGroup) {
-                if (SettingsModel.startsGlass(row)) rows.addView(PanelRows.header(this, getString(R.string.ls_group_glass)));
+                if (!config.shortMenu && SettingsModel.startsGlass(row)) rows.addView(PanelRows.header(this, getString(R.string.ls_group_glass)));
                 SettingRowView view = new SettingRowView(this, label(row),
                         true, anim(MOVE_MS));
                 view.setTag(row);
@@ -279,7 +279,7 @@ public final class LauncherSettingsActivity extends Activity {
 
     private Row firstRow() {
         for (Group group : SettingsModel.groups()) {
-            List<Row> inGroup = SettingsModel.rows(group, config.openOnStartChoice, config.dockRow);
+            List<Row> inGroup = SettingsModel.rows(group, config.openOnStartChoice, config.dockRow, config.shortMenu);
             if (!inGroup.isEmpty()) return inGroup.get(0);
         }
         return Row.COLUMNS;
@@ -305,7 +305,8 @@ public final class LauncherSettingsActivity extends Activity {
         switch (row) {
             case COLUMNS: return getString(R.string.columns_label);
             case ROWS_BELOW_DOCK: return getString(R.string.rows_below_dock_label);
-            case DOCK_OPACITY: return getString(R.string.ls_glass_opacity_label);
+            // Under the Glass header it is "Opacity"; the short menu has no such header.
+            case DOCK_OPACITY: return getString(config.shortMenu ? R.string.ls_dock_opacity_label : R.string.ls_glass_opacity_label);
             case OPEN_ON_START: return getString(R.string.open_on_start_label);
             case STYLE: return getString(R.string.ls_style_label);
             case WALLPAPER: return getString(R.string.wallpaper_label);
@@ -716,7 +717,8 @@ public final class LauncherSettingsActivity extends Activity {
     private void dockOpacitySlider(Row row, SettingRowView view) {
         cancelHold();
         DockBandSwatch swatch = new DockBandSwatch(this, config.cinematicHome, config.dockGlass, dockOpacity);
-        slider = new SliderPopup(this, root, card, view, getString(R.string.dock_opacity_label), DockOpacity.MIN,
+        slider = new SliderPopup(this, root, card, view,
+                getString(config.shortMenu ? R.string.ls_dock_opacity_label : R.string.dock_opacity_label), DockOpacity.MIN,
                 DockOpacity.MAX, DockOpacity.STEP, dockOpacity, rtl, anim(140), SettingsModel::percent)
                 .preview(swatch, 76)
                 .hint(getString(R.string.ls_slider_hint))

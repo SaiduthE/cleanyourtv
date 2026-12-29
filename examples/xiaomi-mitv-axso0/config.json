@@ -26,5 +26,6 @@
   "icon_only_buttons": true,
   "icon_only_inputs": true,
   "module_cards": false,
+  "short_menu": true,
   "clock_glow": false
 }

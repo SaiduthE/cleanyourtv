@@ -26,6 +26,7 @@
     <string name="ls_animations_label" translatable="false">Animations</string>
     <string name="ls_group_glass" translatable="false">Glass</string>
     <string name="ls_glass_opacity_label" translatable="false">Opacity</string>
+    <string name="ls_dock_opacity_label" translatable="false">Dock opacity</string>
     <string name="ls_glass_frost_label" translatable="false">Frost</string>
     <string name="ls_glass_tint_label" translatable="false">Tint</string>
     <string name="ls_glass_edge_label" translatable="false">Edge light</string>

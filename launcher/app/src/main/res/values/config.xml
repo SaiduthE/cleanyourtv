@@ -567,6 +567,11 @@
          1 GB of RAM. Launcher settings > Top Shelf overrides it. Can also be set with "top_shelf": "off" in a theme's
          config.json. -->
     <string name="top_shelf" translatable="false">layered</string>
+    <!-- short_menu: Launcher settings without Style, Widgets, Animations, Advanced effects, the glass effects and the Top
+         Shelf group, for a TV that should stay light. The theme's values count for those, not choices saved on the TV.
+         Wallpaper, clock, icons, dock opacity, layout, remote and system rows stay. Can also be set with
+         "short_menu": true in a theme's config.json. -->
+    <bool name="short_menu">false</bool>
     <!-- The focus highlight glows in the focused app's colour on every tile, as the cinematic shelf does for the
          dock, without cinematic_home. Can also be set with "app_glow": true in a theme's config.json. -->
     <bool name="app_glow">false</bool>

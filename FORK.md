@@ -124,7 +124,8 @@ A theme can turn any of them down or off. Everything else above is chosen on the
 setup (dock apps, remote buttons, clock and date layout) belongs in your own theme's `config.json`, so a fresh
 build of this fork plus your theme gives the same Home.
 
-`top_shelf` is `layered`; a theme can set it to `off` for a TV with a slow GPU or 1 GB of RAM.
+`top_shelf` is `layered`; a theme can set it to `off` for a TV with a slow GPU or 1 GB of RAM. `short_menu` is off; a
+theme can turn it on to hide the styles, widgets, motion, glass effects and Top Shelf rows of the menu.
 
 ## A light setup for a 1 GB TV
 

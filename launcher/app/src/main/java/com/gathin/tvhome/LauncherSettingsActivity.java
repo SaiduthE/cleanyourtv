@@ -162,7 +162,7 @@ public final class LauncherSettingsActivity extends Activity {
         glassTint = config.glassTint;
         clockFormat = config.clockFormat;
         iconStyle = config.iconStyle;
-        topShelf = TopShelfLogic.Mode.parse(choices.getString(Config.TOP_SHELF_KEY, null));
+        topShelf = TopShelfLogic.Mode.parse(choices.getString(Config.TOP_SHELF_KEY, config.topShelf));
         appArtwork = choices.getBoolean(Config.TOP_SHELF_ARTWORK_KEY, true);
         photoCredit = choices.getBoolean(Config.TOP_SHELF_CREDIT_KEY, true);
         shelfInterval = SettingsModel.shelfInterval(choices::getLong);

@@ -53,7 +53,10 @@ final class Config {
     /** icon_style: the theme key, and the Launcher settings choice saved under it. */
     static final String ICON_STYLE_KEY = "icon_style";
     static final String ICONS_DEFAULT = "default", ICONS_ROUNDED = "rounded";
-    /** The Top Shelf row of Launcher settings: "layered" (the default) or "off". Not a theme setting, so a theme never resets it. */
+    /**
+     * The Top Shelf row of Launcher settings, and the theme key of the same name: "layered" (the default) or "off". The
+     * theme or config.xml gives the start value; a choice made on the TV wins over it, and a theme never resets that choice.
+     */
     static final String TOP_SHELF_KEY = "top_shelf";
     /** Top Shelf > App artwork: the focused app's own artwork behind its Resume text (default true), else photos/wallpapers. Not a theme setting. */
     static final String TOP_SHELF_ARTWORK_KEY = "top_shelf_artwork";
@@ -165,6 +168,8 @@ final class Config {
     final boolean glassRefraction;
     /** How much the glass of panels and surfaces is darkened by a dark layer over the frost, 0 to 100 (config.xml / theme glass_tint). */
     final int glassTint;
+    /** The Top Shelf above the dock, "layered" or "off", before a choice made on the TV (config.xml / theme top_shelf). */
+    final String topShelf;
     /** The remote's Settings button clears the TV Settings task before opening it (config.xml / theme settings_key_clear_task). */
     final boolean settingsKeyClearTask;
     /** App library as a round button in the top bar (config.xml library_button); needs app_library. */
@@ -332,7 +337,7 @@ final class Config {
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    Map<String, Set<String>> wallpaperMoods, Map<String, Set<String>> wallpaperWeather, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean volumePausesFilter, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
                    int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
-                   boolean settingsKeyClearTask, int grain, boolean glassEdge, int glassFrost, boolean glassRefraction, int glassTint, String iconStyle, SceneClockSettings sceneClock) {
+                   boolean settingsKeyClearTask, int grain, boolean glassEdge, int glassFrost, boolean glassRefraction, int glassTint, String topShelf, String iconStyle, SceneClockSettings sceneClock) {
         this.sceneClock = sceneClock;
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
@@ -390,6 +395,7 @@ final class Config {
         this.glassFrost = glassFrost;
         this.glassRefraction = glassRefraction;
         this.glassTint = glassTint;
+        this.topShelf = topShelf;
         this.settingsKeyClearTask = settingsKeyClearTask;
         this.libraryButton = libraryButton;
         this.showLibraryPill = showLibraryPill;
@@ -536,6 +542,7 @@ final class Config {
         int glassFrost = res.getInteger(R.integer.glass_frost);
         boolean glassRefraction = res.getBoolean(R.bool.glass_refraction);
         int glassTint = res.getInteger(R.integer.glass_tint);
+        String topShelf = res.getString(R.string.top_shelf);
         boolean settingsKeyClearTask = res.getBoolean(R.bool.settings_key_clear_task);
         boolean libraryButton = res.getBoolean(R.bool.library_button);
         boolean showLibraryPill = res.getBoolean(R.bool.show_library_pill);
@@ -663,6 +670,7 @@ final class Config {
             glassFrost = integer(json, "glass_frost", glassFrost, 0, 100);
             glassRefraction = bool(json, REFRACTION_KEY, glassRefraction);
             glassTint = integer(json, "glass_tint", glassTint, 0, 100);
+            topShelf = string(json, "top_shelf", topShelf);
             settingsKeyClearTask = bool(json, "settings_key_clear_task", settingsKeyClearTask);
             libraryButton = bool(json, "library_button", libraryButton);
             showLibraryPill = bool(json, "show_library_pill", showLibraryPill);
@@ -810,7 +818,7 @@ final class Config {
                 settingsKeyClearTask,
 
                 Math.max(0, Math.min(30, grain)), glassEdge,
-                Math.max(0, Math.min(100, glassFrost)), glassRefraction, Math.max(0, Math.min(100, glassTint)), iconStyle,
+                Math.max(0, Math.min(100, glassFrost)), glassRefraction, Math.max(0, Math.min(100, glassTint)), topShelf, iconStyle,
                 sceneClockOn ? new SceneClockSettings(true, wallpaperDepth, sceneLayouts) : SceneClockSettings.OFF);
         GlassLook.setOpacity(loaded.dockOpacity);   // the dock band opacity is the glass opacity, launcher-wide
         GlassLook.set(loaded.grain, loaded.glassEdge, loaded.glassFrost, loaded.glassRefraction, loaded.glassTint);   // the glass surfaces, which have no Config of their own, read it from here

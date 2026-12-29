@@ -562,6 +562,11 @@
          (up to 85 percent opaque at 100) is drawn over the frost and under the edge light. 0 adds none. Can also be set
          with "glass_tint": 30 in a theme's config.json. -->
     <integer name="glass_tint">35</integer>
+    <!-- top_shelf: the Top Shelf above the dock. layered (the default) shows a picture there and what the focused app can
+         resume, with up to four large layers over Home's background. off builds none of it, for a TV with a slow GPU or
+         1 GB of RAM. Launcher settings > Top Shelf overrides it. Can also be set with "top_shelf": "off" in a theme's
+         config.json. -->
+    <string name="top_shelf" translatable="false">layered</string>
     <!-- The focus highlight glows in the focused app's colour on every tile, as the cinematic shelf does for the
          dock, without cinematic_home. Can also be set with "app_glow": true in a theme's config.json. -->
     <bool name="app_glow">false</bool>

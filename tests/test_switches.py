@@ -57,6 +57,8 @@ SCREENSHOT_WANTED = {
     "wifi_status_color",
     # The glass look (grain, glass_edge, glass_frost): screenshots need a TV.
     "glass_edge", "glass_frost", "glass_refraction", "glass_tint", "grain",
+    # top_shelf off removes the shelf: a screenshot needs a TV.
+    "top_shelf",
 }
 
 

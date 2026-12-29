@@ -124,6 +124,14 @@ A theme can turn any of them down or off. Everything else above is chosen on the
 setup (dock apps, remote buttons, clock and date layout) belongs in your own theme's `config.json`, so a fresh
 build of this fork plus your theme gives the same Home.
 
+`top_shelf` is `layered`; a theme can set it to `off` for a TV with a slow GPU or 1 GB of RAM.
+
+## A light setup for a 1 GB TV
+
+[examples/xiaomi-mitv-axso0](examples/xiaomi-mitv-axso0/README.md) sets this fork up on a Xiaomi MiTV-AXSO0 (Android 9,
+1 GB): a theme with the Top Shelf, glass, wallpaper and motion off, a cleanup list, and the install and undo steps. Not
+tested on that TV yet.
+
 ## Tested on
 
 NVIDIA SHIELD TV Pro (2019), Android TV 11, SHIELD Experience 9.2.4. Not tested on other TVs.

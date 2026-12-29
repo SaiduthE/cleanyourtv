@@ -1,0 +1,69 @@
+# Xiaomi MiTV-AXSO0 (codename dangal; sold as Mi TV 4C Pro 2019 and Mi TV 4A Pro), Android TV 9 (SDK 28),
+# firmware PI.6036, Amlogic/droidlogic, 1 GB RAM.
+#
+# The first pass for speed: the same cleanup as debloat.txt, minus what somebody in the house may use. The microphone
+# button, casting from a phone, the preloaded streaming apps, Play Games, Play Movies and firmware updates keep working.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt
+# Everything is DISABLED, not uninstalled.
+#
+# To turn off more: delete the "# " in front of a package under "Optional", then apply the list again.
+# To keep something: put "# " in front of its package before you apply the list.
+#
+# Every active line is also in debloat.txt, which has the notes on this firmware (reboot, power-on input, keyboard).
+#
+# Google sign-in: with com.google.android.tvrecommendations and the stock launcher off, Play Store can only say
+# "Authentication is required", because the sign-in notice has nowhere to show. Sign in to Google before you apply the
+# list. The way back is in the sign-in note of examples/xiaomi-mitv-axso2/debloat.txt.
+
+# Xiaomi + Google telemetry
+com.miui.tv.analytics
+com.xiaomi.statistic
+com.google.android.feedback
+com.google.android.tv.bugreportsender
+
+# PatchWall, content rows, sponsored rows
+com.mitv.tvhome.atv
+com.xm.webcontent
+com.xiaomi.floatingframe
+com.google.android.tvrecommendations
+com.google.android.leanbacklauncher.recommendations
+android.autoinstalls.config.xioami.dangal   # Play auto-install of partner apps (sic, "xioami")
+com.glance.tv                               # Glance lock-screen news and ads
+com.mitv.tvhome.mitvplus                    # Mi TV+ sponsored live channels
+co.sensara.tv.mitv                          # Sensara partner TV guide (sponsored show recommendations)
+
+# Xiaomi background services
+com.xiaomi.mitv.tvmanager                   # "TV Manager" cleaner
+com.xiaomi.mitv.handbook
+com.xiaomo.tv.milegal                       # static legal / privacy text screens
+
+# Preloaded apps
+com.xiaomi.mimusic2
+com.mitv.gallery                            # Mi Gallery; Media Player still opens USB photos
+
+# Optional: voice search (the microphone button stops working)
+# com.google.android.katniss
+# com.google.android.speech.pumpkin
+
+# Optional: Chromecast built-in (casting from a phone stops working)
+# com.google.android.apps.mediashell
+
+# Optional: Mi Cast and Miracast (screen mirroring stops working)
+# com.mitv.milinkservice
+# com.xiaomi.mitv.smartshare
+# com.xiaomi.wfdsinkhelperservice
+
+# Optional: preloaded apps and streaming apps
+# com.google.android.play.games
+# com.google.android.videos
+# com.fancode.tv
+# com.suntv.sunnxt.mitv
+# com.eros.mitv
+# com.discoveryplus.mitv
+# com.ddnational.prasarbharati
+# net.aljazeera.english
+
+# Optional: firmware updates (turn it on again to check for one)
+# com.xiaomi.mitv.updateservice

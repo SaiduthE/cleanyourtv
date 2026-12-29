@@ -559,7 +559,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cinematicWhiteFocus = cfg.cinematicWhiteFocus;
         heroArtAlpha = cfg.cinematicArt / 100f;
         boolean layeredShelf = dockRow && TopShelfLogic.Mode.parse(getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE)
-                .getString(Config.TOP_SHELF_KEY, null)) == TopShelfLogic.Mode.LAYERED;
+                .getString(Config.TOP_SHELF_KEY, cfg.topShelf)) == TopShelfLogic.Mode.LAYERED;
         // The layered shelf draws the focused app's artwork itself, so the cinematic backdrop steps aside.
         if (layeredShelf) heroArtAlpha = 0f;
         if (cinematic) setUpCinematicShelf(cfg.cinematicScrim);

@@ -223,8 +223,8 @@ Do this after the new Home works:
 4. Run the cleanup command again, because a removed update can turn PatchWall on again:
    `tools/disable.sh examples/xiaomi-mitv-axso0/debloat-keep-voice-cast.txt`
 5. Keep the Xiaomi updater off, or it can download PatchWall again. The cleanup list turns it off.
-6. Clear the caches of all apps. This worked on the similar MiTV-AXSO2:
-   `tools/venv/bin/python -I tools/tv.py 'pm trim-caches 4G'`
+6. Clear the caches of all apps. On one MiTV-AXSO0 this alone took the free space from 628 MB to 1.4 GB, so you can do
+   only this step: `tools/venv/bin/python -I tools/tv.py 'pm trim-caches 4G'`
 
 Do not use `pm uninstall-system-updates` for this. On some Android versions it removes the updates of all system apps.
 

@@ -11,7 +11,8 @@
 # To turn off more: delete the "# " in front of a package under "Optional", then apply the list again.
 # To keep something: put "# " in front of its package before you apply the list.
 #
-# Every active line is also in debloat.txt, which has the notes on this firmware (reboot, power-on input, keyboard).
+# Every active line but the last group is also in debloat.txt, which has the notes on this firmware (reboot, power-on
+# input, keyboard).
 #
 # Google sign-in: with com.google.android.tvrecommendations and the stock launcher off, Play Store can only say
 # "Authentication is required", because the sign-in notice has nowhere to show. Sign in to Google before you apply the
@@ -49,6 +50,12 @@ com.xiaomo.tv.milegal                       # static legal / privacy text screen
 # Preloaded apps
 com.xiaomi.mimusic2
 com.mitv.gallery                            # Mi Gallery; Media Player still opens USB photos
+
+# Android parts that a TV does not need. Turned off on one MiTV-AXSO0 on 2026-12-29; not checked after a restart yet.
+com.android.camera2                         # camera app
+com.android.gallery3d                       # the Android gallery
+com.android.printspooler                    # printing
+com.android.smspush                         # SMS push messages
 
 # Optional: voice search (the microphone button stops working)
 # com.google.android.katniss
